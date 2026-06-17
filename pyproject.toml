@@ -43,6 +43,11 @@ voice_local = [
     "accelerate>=1.13.0",
     "librosa>=0.10.0",
 ]
+# Context compression: shrinks tool outputs / large content blocks before they
+# are forwarded upstream. Enable with ENABLE_CONTEXT_COMPRESSION=1.
+compression = [
+    "headroom-ai>=0.26.0",
+]
 
 [tool.hatch.build.targets.wheel]
 packages = ["api", "cli", "config", "core", "messaging", "providers"]
@@ -123,4 +128,5 @@ python-version = "3.14"
 [tool.ty.analysis]
 # Optional voice_local extra: torch, transformers, librosa for local whisper transcription
 # Optional voice extra: nvidia-riva-client for nvidia_nim transcription provider
-allowed-unresolved-imports = ["torch", "transformers", "librosa", "riva.client"]
+# Optional compression extra: headroom-ai for context compression
+allowed-unresolved-imports = ["torch", "transformers", "librosa", "riva.client", "headroom"]

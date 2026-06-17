@@ -1,5 +1,6 @@
 """Anthropic protocol helpers shared across API, providers, and integrations."""
 
+from .compaction import CompressionOutcome, compress_messages
 from .content import extract_text_from_content, get_block_attr, get_block_type
 from .conversion import (
     AnthropicToOpenAIConverter,
@@ -22,6 +23,7 @@ from .utils import set_if_not_none
 
 __all__ = [
     "AnthropicToOpenAIConverter",
+    "CompressionOutcome",
     "ContentBlockManager",
     "ContentChunk",
     "ContentType",
@@ -32,6 +34,7 @@ __all__ = [
     "ThinkTagParser",
     "append_request_id",
     "build_base_request_body",
+    "compress_messages",
     "extract_text_from_content",
     "format_sse_event",
     "format_user_error_preview",

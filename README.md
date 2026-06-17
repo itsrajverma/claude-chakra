@@ -28,6 +28,7 @@ Claude Chakra routes Anthropic Messages API traffic from Claude Code to NVIDIA N
 - Per-model routing: send Opus, Sonnet, Haiku, and fallback traffic to different providers.
 - Native Claude Code `/model` picker support through the proxy's `/v1/models` endpoint (Claude Code must opt in to Gateway model discovery; see [Model Picker](#model-picker)).
 - Streaming, tool use, reasoning/thinking block handling, and local request optimizations.
+- **Optional [context compression](#context-compression)**: shrink stale tool outputs before they're forwarded upstream — fewer tokens (and lower cost) on every turn, same answers. Off by default; enable with `ENABLE_CONTEXT_COMPRESSION`.
 - Optional Discord or Telegram bot wrapper for remote coding sessions.
 - Optional Usage through the VSCode extension.
 - Optional voice-note transcription through local Whisper or NVIDIA NIM.
@@ -362,6 +363,24 @@ MODEL_FALLBACKS=nvidia_nim/z-ai/glm4.7,open_router/deepseek/deepseek-chat:free,o
 ```
 
 > Fallback triggers on provider **open failures** (`429` / `5xx` / auth / exhausted key pool). Malformed-request (`400`) errors are not retried across providers, and once a response has started streaming it cannot switch providers. Every model listed in `MODEL_FALLBACKS` is validated against its provider at startup, so a typo fails fast.
+
+## Context Compression
+
+Claude Code re-sends the whole conversation on every turn, so stale tool outputs (file reads, `bash` output, greps) dominate the token bill. With context compression on, the proxy shrinks those payloads **before** forwarding them upstream — typically 60–90% smaller on JSON/array tool outputs — while leaving your typed prompts and the most recent turns untouched. Same answers, fewer tokens, on every provider.
+
+It's powered by the optional [`headroom-ai`](https://pypi.org/project/headroom-ai/) package and runs in **statistical-only** mode (SmartCrusher + CacheAligner; no ML model download). Install the extra, then turn it on in the Admin UI (or `~/.chakra/.env`):
+
+```bash
+uv tool install --force '.[compression]'   # or: uv pip install headroom-ai
+```
+
+```env
+ENABLE_CONTEXT_COMPRESSION=true
+CONTEXT_COMPRESSION_PROTECT_RECENT=4    # leave the last N messages untouched
+CONTEXT_COMPRESSION_MIN_TOKENS=250      # skip messages smaller than this
+```
+
+It's **off by default**, and fail-open: if the package isn't installed or a compression call errors, the proxy forwards the request uncompressed (logging a one-time warning) rather than failing. Compression composes with everything else — cross-provider fallback, key pooling, and per-tier routing all see the already-compressed request.
 
 ## Connect Claude Code
 

@@ -5,6 +5,7 @@ from __future__ import annotations
 import traceback
 import uuid
 from collections.abc import AsyncIterator, Callable
+from dataclasses import replace
 from typing import Any
 
 from fastapi import HTTPException
@@ -18,6 +19,7 @@ from core.trace import api_messages_request_snapshot, trace_event, traced_async_
 from providers.base import BaseProvider
 from providers.exceptions import InvalidRequestError, ProviderError
 
+from .context_compression import compress_request
 from .fallback import stream_with_fallback
 from .model_router import ModelRouter
 from .models.anthropic import MessagesRequest, TokenCountRequest
@@ -149,6 +151,15 @@ class ClaudeProxyService:
                 )
                 return optimized
             logger.debug("No optimization matched, routing to provider")
+
+            # Compress stale tool outputs / large content blocks before they
+            # are forwarded upstream (optional; no-op unless enabled and the
+            # headroom-ai dependency is installed). Runs after optimization
+            # short-circuits and the web-tool path so only provider-bound
+            # requests pay the cost.
+            compressed_request = compress_request(routed.request, self._settings)
+            if compressed_request is not routed.request:
+                routed = replace(routed, request=compressed_request)
 
             provider = self._provider_getter(routed.resolved.provider_id)
             provider.preflight_stream(

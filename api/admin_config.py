@@ -432,6 +432,45 @@ FIELDS: tuple[ConfigFieldSpec, ...] = (
         default="5",
     ),
     ConfigFieldSpec(
+        "ENABLE_CONTEXT_COMPRESSION",
+        "Context Compression",
+        "runtime",
+        "boolean",
+        settings_attr="enable_context_compression",
+        default="false",
+        description=(
+            "Compress stale tool outputs before forwarding upstream to cut "
+            "tokens. Requires the optional 'headroom-ai' package."
+        ),
+    ),
+    ConfigFieldSpec(
+        "CONTEXT_COMPRESSION_PROTECT_RECENT",
+        "Compression: Protect Recent Messages",
+        "runtime",
+        "number",
+        settings_attr="context_compression_protect_recent",
+        default="4",
+        advanced=True,
+    ),
+    ConfigFieldSpec(
+        "CONTEXT_COMPRESSION_MIN_TOKENS",
+        "Compression: Min Tokens",
+        "runtime",
+        "number",
+        settings_attr="context_compression_min_tokens",
+        default="250",
+        advanced=True,
+    ),
+    ConfigFieldSpec(
+        "CONTEXT_COMPRESSION_TARGET_RATIO",
+        "Compression: Target Ratio",
+        "runtime",
+        "number",
+        settings_attr="context_compression_target_ratio",
+        default="0.0",
+        advanced=True,
+    ),
+    ConfigFieldSpec(
         "HTTP_READ_TIMEOUT",
         "HTTP Read Timeout",
         "runtime",

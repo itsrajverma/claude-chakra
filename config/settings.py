@@ -316,6 +316,30 @@ class Settings(BaseSettings):
     enable_suggestion_mode_skip: bool = True
     enable_filepath_extraction_mock: bool = True
 
+    # ==================== Context compression (headroom) ====================
+    # Compress stale tool outputs / large content blocks in the conversation
+    # before forwarding upstream, cutting tokens (and cost) on every turn.
+    # Requires the optional `headroom-ai` package (install the `compression`
+    # extra). Off by default; when on but the package is missing, the proxy
+    # forwards uncompressed and logs a one-time warning. Uses statistical-only
+    # compression (no ML model download).
+    enable_context_compression: bool = Field(
+        default=False, validation_alias="ENABLE_CONTEXT_COMPRESSION"
+    )
+    # Don't compress the last N messages (the active turn). 0 compresses all.
+    context_compression_protect_recent: int = Field(
+        default=4, validation_alias="CONTEXT_COMPRESSION_PROTECT_RECENT"
+    )
+    # Messages below this token count are left untouched.
+    context_compression_min_tokens: int = Field(
+        default=250, validation_alias="CONTEXT_COMPRESSION_MIN_TOKENS"
+    )
+    # Keep-ratio for text compression (0 = let headroom decide). Only affects
+    # ML text compression, which is disabled in statistical-only mode.
+    context_compression_target_ratio: float = Field(
+        default=0.0, validation_alias="CONTEXT_COMPRESSION_TARGET_RATIO"
+    )
+
     # ==================== Claude Code launch tuning ====================
     # Applied to the Claude Code child process started by `chakra-claude` and the
     # Discord/Telegram bot wrapper. Defaults are tuned to stretch free-provider
