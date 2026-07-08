@@ -10,18 +10,18 @@ readme = "README.md"
 requires-python = ">=3.14"
 dependencies = [
     "fastapi[standard]>=0.136.1",
-    "uvicorn>=0.48.0",
+    "uvicorn>=0.51.0",
     "httpx[socks]>=0.28.1",
     "markdown-it-py>=4.2.0",
     "pydantic>=2.13.4",
     "python-dotenv>=1.2.2",
     "tiktoken>=0.13.0",
-    "python-telegram-bot>=22.7",
+    "python-telegram-bot>=22.8",
     "discord.py>=2.7.1",
-    "pydantic-settings>=2.14.1",
-    "openai>=2.38.0",
+    "pydantic-settings>=2.14.2",
+    "openai>=2.44.0",
     "loguru>=0.7.0",
-    "aiohttp>=3.13.4",
+    "aiohttp>=3.14.1",
 ]
 
 [project.scripts]
@@ -33,20 +33,20 @@ claude-chakra = "cli.entrypoints:serve"
 
 [project.optional-dependencies]
 voice = [
-    "grpcio>=1.80.0",
+    "grpcio>=1.82.1",
     "grpcio-tools>=1.80.0",
     "nvidia-riva-client>=2.26.0",
 ]
 voice_local = [
-    "torch>=2.12.0",
-    "transformers>=5.9.0",
-    "accelerate>=1.13.0",
+    "torch>=2.13.0",
+    "transformers>=5.13.0",
+    "accelerate>=1.14.0",
     "librosa>=0.10.0",
 ]
 # Context compression: shrinks tool outputs / large content blocks before they
 # are forwarded upstream. Enable with ENABLE_CONTEXT_COMPRESSION=1.
 compression = [
-    "headroom-ai>=0.26.0",
+    "headroom-ai>=0.30.0",
 ]
 
 [tool.hatch.build.targets.wheel]
@@ -66,11 +66,11 @@ explicit = true
 
 [dependency-groups]
 dev = [
-    "pytest>=9.0.3",
+    "pytest>=9.1.1",
     "pytest-asyncio>=1.4.0",
     "pytest-cov>=7.1.0",
-    "ty>=0.0.40",
-    "ruff>=0.15.15",
+    "ty>=0.0.57",
+    "ruff>=0.15.20",
     "pytest-xdist>=3.8.0",
 ]
 
